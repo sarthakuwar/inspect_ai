@@ -1202,3 +1202,17 @@ eval_config:
         log = read_eval_log(list_eval_logs(log_dir.as_posix())[0])
         assert log.eval.config.token_limit == 1000
         assert log.eval.config.token_limit_type == "output"
+
+
+@pytest.mark.parametrize(
+    "variable", ["INSPECT_EVAL_RETRY_ATTEMPTS", "INSPECT_EVAL_RETRY_ATTEMPS"]
+)
+def test_eval_set_retry_attempts_from_env(
+    variable: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The correct spelling works, and the old misspelling still does."""
+    monkeypatch.setenv(variable, "3")
+    ctx = eval_set_command.make_context(
+        "eval-set", ["tests/test_eval_config.py@eval_config_task", "--log-dir", "logs"]
+    )
+    assert ctx.params["retry_attempts"] == 3
